@@ -1,0 +1,7 @@
+.dart_tool/
+android/
+build/
+*.jks
+*.keystore
+*.p12
+*.b64
