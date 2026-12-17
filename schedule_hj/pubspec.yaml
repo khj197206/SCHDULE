@@ -1,0 +1,20 @@
+name: schedule_hj
+description: 스케줄 관리 앱
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  path_provider: ^2.1.5
+  image_picker: ^1.2.0
+  flutter_local_notifications: 23.2.0
+  timezone: ">=0.10.0 <0.13.0"
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

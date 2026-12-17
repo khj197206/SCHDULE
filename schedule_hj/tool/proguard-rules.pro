@@ -1,0 +1,4 @@
+-keepattributes Signature,InnerClasses,EnclosingMethod
+-keep class com.dexterous.flutterlocalnotifications.models.** { *; }
+-keep class com.dexterous.flutterlocalnotifications.ScheduledNotification* { *; }
+-keep class * extends com.google.gson.reflect.TypeToken { *; }
