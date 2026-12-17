@@ -508,6 +508,35 @@ jobs:
           fi
           python3 tool/configure.py
           flutter pub get
+      - name: Configure Android SDK 37.1
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          app = Path('android/app/build.gradle.kts')
+          settings = Path('android/settings.gradle.kts')
+          wrapper = Path('android/gradle/wrapper/gradle-wrapper.properties')
+          def patch(file, pattern, replacement):
+              s, count = re.subn(pattern,lambda m:replacement(m),file.read_text(),count=1)
+              if not count:
+                  raise RuntimeError('Unknown Flutter template: '+str(file))
+              file.write_text(s)
+
+          patch(app,r'(?m)^([ \t]*)compileSdk\s*=\s*[^\n]+',lambda m:m[1]+'compileSdk { version = release(37) { minorApiLevel = 1 } }')
+
+          def upgrade(m):
+              version = tuple(map(int,m[2].split('.')))
+              return m[1]+('9.3.1' if version < (9,3,1) else m[2])
+          patch(settings,r'(id\("com\.android\.application"\)\s+version\s+")(\d+\.\d+\.\d+)',upgrade)
+          def wrapper_version(m):
+              v = tuple(map(int,m[2].split('.')))
+              return m[1]+('9.5.0' if v < (9,5) else m[2])+m[3]
+          patch(wrapper,r'(distributionUrl=.*?/gradle-)([\d.]+)(-(?:all|bin)\.zip)',wrapper_version)
+          print('Android compile SDK 37.1')
+          print(next(line for line in settings.read_text().splitlines() if 'com.android.application' in line))
+          print(next(line for line in wrapper.read_text().splitlines() if 'distributionUrl' in line))
+          PYTHON
       - name: Check source and run tests
         run: |
           flutter analyze --no-fatal-infos --no-fatal-warnings lib test
